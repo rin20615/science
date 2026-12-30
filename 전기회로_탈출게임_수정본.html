@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>전기회로 탈출 게임 v2.0: 문을 열어라!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 12px;
+        }
+
+        #app-container {
+            width: 100%;
+            max-width: 680px;
+            background: #1e293b;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            border: 2px solid #38bdf8;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: #ffffff;
+            padding: 16px;
+            text-align: center;
+            border-bottom: 2px solid #38bdf8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            letter-spacing: -0.025em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            flex: 1;
+        }
+
+        @media (min-width: 640px) {
+            header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .stage-indicator {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: #7dd3fc;
+            border: 1px solid #38bdf8;
+        }
+
+        /* Screen Sections */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        /* Start Screen Styling */
+        #start-screen {
+            padding: 20px;
+        }
+
+        .how-to-play-hero {
+            background: linear-gradient(145deg, #0284c7, #0f172a);
+            border: 2px solid #38bdf8;
+            border-radius: 18px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.25);
+        }
+
+        .how-to-play-hero h2 {
+            color: #7dd3fc;
+            font-size: 1.2rem;
+            font-weight: 900;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid rgba(56, 189, 248, 0.4);
+            padding-bottom: 8px;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 500px) {
+            .steps-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .step-card {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid #38bdf8;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .step-num {
+            background: #facc15;
+            color: #0f172a;
+            font-weight: 900;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .step-text {
+            font-size: 0.88rem;
+            line-height: 1.45;
+            color: #f1f5f9;
+        }
+
+        .step-text strong {
+            color: #38bdf8;
+            font-weight: 800;
+        }
+
+        .step-text .highlight {
+            color: #facc15;
+            font-weight: 800;
+        }
+
+        .info-box {
+            background-color: #0f172a;
+            padding: 14px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #94a3b8;
+            margin-bottom: 18px;
+        }
+
+        .info-box strong {
+            color: #38bdf8;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 13px 20px;
+            font-size: 0.98rem;
+            font-weight: 800;
+            border-radius: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            border: 1px solid #38bdf8;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #0369a1, #075985);
+        }
+
+        .btn-action {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: 1px solid #34d399;
+        }
+        .btn-action:hover {
+            background: linear-gradient(135deg, #059669, #047857);
+        }
+
+        .btn-hint {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: 1px solid #fbbf24;
+        }
+        .btn-hint:hover {
+            background: linear-gradient(135deg, #d97706, #b45309);
+        }
+
+        .btn-secondary {
+            background-color: #475569;
+            color: white;
+            border: 1px solid #64748b;
+        }
+        .btn-secondary:hover {
+            background-color: #334155;
+        }
+
+        /* Main Game Layout */
+        #game-screen {
+            padding: 16px;
+        }
+
+        .status-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #0f172a;
+            padding: 10px 14px;
+            border-radius: 14px;
+            border: 1px solid #334155;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 500px) {
+            .status-container {
+                flex-direction: row;
+            }
+        }
+
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-weight: 800;
+            font-size: 0.78rem;
+            white-space: nowrap;
+        }
+        .status-badge.locked {
+            background-color: #475569;
+            color: #f1f5f9;
+        }
+        .status-badge.active {
+            background-color: #10b981;
+            color: #ffffff;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.85; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Stage Selector Pills */
+        .stage-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .stage-tab {
+            padding: 5px 12px;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #0f172a;
+            color: #94a3b8;
+            border: 1px solid #334155;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .stage-tab.current {
+            background: #0284c7;
+            color: #ffffff;
+            border-color: #38bdf8;
+        }
+        .stage-tab.cleared {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border-color: #10b981;
+        }
+
+        /* Game Canvas / Circuit Grid */
+        .level-header {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+
+        .level-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #38bdf8;
+        }
+
+        .level-hint {
+            font-size: 0.83rem;
+            color: #facc15;
+            background: rgba(250, 204, 21, 0.1);
+            padding: 7px 10px;
+            border-radius: 8px;
+            border-left: 3px solid #facc15;
+        }
+
+        .circuit-grid {
+            display: grid;
+            gap: 8px;
+            background-color: #0f172a;
+            padding: 12px;
+            border-radius: 18px;
+            margin-bottom: 14px;
+            border: 2px solid #334155;
+            touch-action: manipulation;
+        }
+
+        .tile {
+            aspect-ratio: 1;
+            background-color: #1e293b;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.2s, border-color 0.2s, transform 0.12s ease;
+            border: 2px solid #334155;
+            overflow: hidden;
+        }
+
+        .tile:hover:not(.fixed) {
+            border-color: #38bdf8;
+            background-color: #111d33;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+        }
+
+        .tile:active:not(.fixed) {
+            transform: scale(0.93);
+        }
+
+        .tile.fixed {
+            cursor: default;
+            border-color: #1e293b;
+            background-color: #090d16;
+        }
+
+        .tile.empty-tile {
+            background-color: #0c1220;
+            border-color: #172033;
+            cursor: default;
+        }
+
+        .tile.battery-part {
+            z-index: 5;
+            background-color: #1e293b;
+        }
+        
+        .tile.battery-part svg {
+            overflow: visible !important;
+        }
+
+        .tile-badge {
+            position: absolute;
+            bottom: 3px;
+            font-size: 0.62rem;
+            font-weight: 800;
+            color: #cbd5e1;
+            background: rgba(0,0,0,0.72);
+            padding: 1px 5px;
+            border-radius: 5px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* SVG Circuit Elements */
+        .tile svg {
+            width: 88%;
+            height: 88%;
+            pointer-events: none;
+        }
+
+        .tile svg g.rot-group {
+            transform-origin: 50px 50px;
+            transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .wire-path {
+            stroke: #475569;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            transition: stroke 0.2s, filter 0.2s;
+        }
+
+        .wire-path.powered {
+            stroke: #facc15;
+            filter: drop-shadow(0 0 7px #facc15);
+        }
+
+        .wire-path.complete {
+            stroke: #34d399;
+            filter: drop-shadow(0 0 8px #34d399);
+        }
+
+        .bulb-glass {
+            stroke: #94a3b8;
+            stroke-width: 4;
+            fill: rgba(15, 23, 42, 0.5);
+            transition: stroke 0.2s, fill 0.2s, filter 0.2s;
+        }
+        .bulb-glass.powered {
+            stroke: #facc15;
+            fill: rgba(250, 204, 21, 0.2);
+            filter: drop-shadow(0 0 10px #facc15);
+        }
+        .bulb-glass.complete {
+            stroke: #facc15;
+            fill: rgba(250, 204, 21, 0.4);
+            filter: drop-shadow(0 0 15px #facc15);
+        }
+
+        .bulb-filament {
+            stroke: #64748b;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            transition: stroke 0.2s;
+        }
+        .bulb-filament.powered, .bulb-filament.complete {
+            stroke: #fffbeb;
+        }
+
+        .switch-node {
+            fill: #ef4444;
+            transition: fill 0.2s;
+        }
+        .switch-node.closed {
+            fill: #22c55e;
+        }
+
+        /* Hint Highlight Animation */
+        .tile.hint-glow {
+            border-color: #facc15 !important;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.7) !important;
+            animation: hintBlink 1s infinite alternate;
+        }
+
+        @keyframes hintBlink {
+            from { border-color: #facc15; }
+            to { border-color: #38bdf8; }
+        }
+
+        /* Overlay Modals */
+        .modal {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background-color: #1e293b;
+            border: 2px solid #38bdf8;
+            border-radius: 20px;
+            padding: 24px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+        .modal-title {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin-bottom: 10px;
+        }
+        .modal-desc {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 18px;
+            background-color: #0f172a;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: left;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .controls .btn {
+            flex: 1;
+            min-width: 110px;
+            padding: 12px 14px;
+            font-size: 0.92rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- 상단 헤더 -->
+        <header>
+            <h1>🚪⚡ 전기회로 탈출 게임 v2.0</h1>
+            <span id="header-stage" class="stage-indicator">총 5단계</span>
+        </header>
+
+        <!-- 1. 시작 화면 -->
+        <div id="start-screen" class="screen active">
+            <div class="how-to-play-hero">
+                <h2>🎮 조작 방법 안내 (업그레이드!)</h2>
+                <div class="steps-container">
+                    <div class="step-card">
+                        <span class="step-num">1</span>
+                        <div class="step-text">
+                            <strong>전선 타일</strong>을 클릭하면 <span class="highlight">🔄 90도씩 회전</span>합니다.
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">2</span>
+                        <div class="step-text">
+                            <strong>스위치 타일</strong>도 클릭하면 <span class="highlight">🔄 90도 회전</span>하고, 타일 아래 ON/OFF 버튼으로 상태를 바꿉니다!
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">3</span>
+                        <div class="step-text">
+                            <strong>건전지(🔋) (+)극 ➔ 전구(💡) &amp; 탈출문(🚪) &amp; 스위치 ➔ (-)극</strong>이 <strong>모두 이어져야</strong> 성공!
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-num">4</span>
+                        <div class="step-text">
+                            어려우면 <strong>[💡 힌트 보기]</strong>를 눌러 쉽게 해결해 보세요!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <p><strong>📌 친구들의 의견으로 업그레이드된 점:</strong><br>
+                • <strong>스위치 조작 분리:</strong> 전선은 회전, 스위치는 ON/OFF만 조작해 헷갈리지 않아요.<br>
+                • <strong>완벽한 판정 로직:</strong> 끊어진 전선이 있으면 절대 열리지 않는 정확한 닫힌회로(폐회로) 판정!<br>
+                • <strong>다양한 5단계:</strong> 3×3 기초부터 4×4 복합 회로와 스위치 위치 변화까지 도전해 보세요.</p>
+            </div>
+
+            <button id="btn-start" class="btn btn-primary" style="width: 100%; font-size: 1.1rem; padding: 15px;">
+                🚀 탈출 미션 시작하기
+            </button>
+        </div>
+
+        <!-- 2. 게임 진행 화면 -->
+        <div id="game-screen" class="screen">
+            <!-- 스테이지 선택 탭 -->
+            <div id="stage-tabs" class="stage-tabs"></div>
+
+            <!-- 상태 안내 -->
+            <div class="status-container">
+                <span id="guide-text">🔄 모든 타일 회전 · 스위치 ON/OFF는 아래 버튼!</span>
+                <span id="status-badge" class="status-badge locked">🔒 문 잠김</span>
+            </div>
+
+            <!-- 레벨 정보 -->
+            <div class="level-header">
+                <div id="level-title" class="level-title">STAGE 1</div>
+                <div id="level-hint" class="level-hint"></div>
+            </div>
+
+            <!-- 전기 회로 격자 (Grid) -->
+            <div id="circuit-grid" class="circuit-grid"></div>
+
+            <!-- 하단 조작 버튼 -->
+            <div class="controls">
+                <button id="btn-check" class="btn btn-action">
+                    ⚡ 전원 확인 &amp; 탈출!
+                </button>
+                <button id="btn-hint" class="btn btn-hint">
+                    💡 힌트 보기
+                </button>
+                <button id="btn-reset" class="btn btn-secondary">
+                    🔄 리셋
+                </button>
+            </div>
+        </div>
+
+        <!-- 결과/학습 알림 모달 -->
+        <div id="result-modal" class="modal">
+            <div class="modal-card">
+                <div id="modal-icon" class="modal-icon">🎉</div>
+                <h2 id="modal-title" class="modal-title">탈출 성공!</h2>
+                <div id="modal-desc" class="modal-desc"></div>
+                <button id="modal-next-btn" class="btn btn-primary" style="width: 100%;">
+                    다음 단계로 ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Sound Synth Engine (Web Audio API) - 외부 사운드 파일 없이 효과음 생성
+         */
+        function playSound(type) {
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                const now = ctx.currentTime;
+                if (type === 'rotate') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(380, now);
+                    osc.frequency.exponentialRampToValueAtTime(620, now + 0.07);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'switchOn') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.09);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'switchOff') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+                    osc.start(now);
+                    osc.stop(now + 0.09);
+                } else if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);       // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                    osc.frequency.setValueAtTime(1046.5, now + 0.3); // C6
+                    gain.gain.setValueAtTime(0.18, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.55);
+                    osc.start(now);
+                    osc.stop(now + 0.55);
+                } else if (type === 'fail') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(130, now + 0.22);
+                    gain.gain.setValueAtTime(0.13, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {}
+        }
+
+        /**
+         * Base Connection Masks [Top(0), Right(1), Bottom(2), Left(3)]
+         * B_PLUS, B_MINUS는 rot 값에 따라 출구 방향이 결정됨.
+         * SWITCH는 fixedRot(고정 방향)을 가지며 클릭 시 회전하지 않고 ON/OFF만 바뀜.
+         */
+        function getBaseConnections(type, isSwitchOn) {
+            switch (type) {
+                case 'LINE':     return [1, 0, 1, 0]; // 세로 직선 (rot 0: 상-하, rot 90: 좌-우)
+                case 'CORNER':   return [1, 1, 0, 0]; // ㄱ자 꺾임 (rot 0: 상-우)
+                case 'TEE':      return [1, 1, 1, 0]; // T자 분기 (rot 0: 상-우-하)
+                case 'BULB':     return [1, 0, 1, 0]; // 전구 (rot 0: 상-하, rot 90: 좌-우)
+                case 'SWITCH':   return isSwitchOn ? [1, 0, 1, 0] : [0, 0, 0, 0]; // 세로 스위치 기준
+                case 'B_PLUS':   return [0, 1, 0, 0]; // 단일 출구 (+) (rot 0: 우측)
+                case 'B_BODY':   return [0, 0, 0, 0]; // 건전지 몸통 (시각적 연결용)
+                case 'B_MINUS':  return [0, 1, 0, 0]; // 단일 입구 (-) (rot 0: 우측)
+                case 'DOOR':     return [1, 0, 1, 0]; // 탈출문 (세로 통과 기준)
+                default:         return [0, 0, 0, 0];
+            }
+        }
+
+        /**
+         * 5개의 직렬/병렬 검증 스테이지 정의
+         * 전지와 전구가 포함된 현실적인 회로도 구조 반영 (건전지가 하나의 몸체로 연결됨)
+         */
+        const LEVELS = [
+            {
+                id: 1,
+                name: "STAGE 1: 직렬연결 기초 (한 줄 루프)",
+                hint: "💡 [직렬연결] 건전지 (+)극에서 전구, 탈출문, 스위치가 모두 '한 줄'로 이어져 (-)극으로 돌아오게 하세요!",
+                easyHint: "위쪽 전구와 아래쪽 스위치를 가로(ㅡ)로 돌려 커다란 사각형 회로를 완성하세요!",
+                gridSize: { r: 3, c: 3 },
+                explanation: "<strong>[직렬연결 원리]</strong> 전지, 전구(💡), 스위치, 탈출문이 <strong>하나의 외길 고리</strong>로 나란히 이어진 것이 직렬연결입니다. 한 곳만 끊겨도 전체에 전기가 흐르지 않아 불이 켜지지 않습니다!",
+                tiles: [
+                    { type: 'B_PLUS',   rot: 0,   fixed: true },
+                    { type: 'BULB',     rot: 0,   fixed: false },
+                    { type: 'CORNER',   rot: 90,  fixed: false },
+                    
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'DOOR',     rot: 0,   fixed: true },
+                    
+                    { type: 'B_MINUS',  rot: 0,   fixed: true },
+                    { type: 'SWITCH',   rot: 0,   fixed: false, state: false },
+                    { type: 'CORNER',   rot: 180, fixed: false }
+                ]
+            },
+            {
+                id: 2,
+                name: "STAGE 2: 직렬연결 심화 (이중 전구)",
+                hint: "💡 [직렬연결] 두 개의 전구와 스위치를 모두 한 줄로 지나가는 직렬 회로를 완성하세요!",
+                easyHint: "건전지 옆에 2개의 전구가 있습니다! 꺾인 전선들로 거대한 외길 사각형을 연결해 보세요.",
+                gridSize: { r: 3, c: 4 },
+                explanation: "<strong>[직렬연결 원리]</strong> 전구 2개가 직렬로 연결되면 전기가 지나가는 길이 하나뿐이라 불빛이 조금 약해질 수 있습니다. 하지만 모든 부품에 <strong>똑같은 크기의 전류</strong>가 흐릅니다.",
+                tiles: [
+                    { type: 'B_PLUS',   rot: 0,   fixed: true },
+                    { type: 'BULB',     rot: 0,   fixed: false },
+                    { type: 'BULB',     rot: 90,  fixed: false },
+                    { type: 'CORNER',   rot: 0,   fixed: false },
+                    
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'DOOR',     rot: 0,   fixed: true },
+                    
+                    { type: 'B_MINUS',  rot: 0,   fixed: true },
+                    { type: 'SWITCH',   rot: 0,   fixed: false, state: false },
+                    { type: 'LINE',     rot: 90,  fixed: false },
+                    { type: 'CORNER',   rot: 90,  fixed: false }
+                ]
+            },
+            {
+                id: 3,
+                name: "STAGE 3: 병렬연결 기초 (T자 갈림길)",
+                hint: "💡 [병렬연결] T자 전선으로 위아래 두 갈래 길을 만들어 전구와 탈출문을 나란히 연결하세요!",
+                easyHint: "건전지 옆 직렬 스위치를 켜고, T자 분기점을 돌려 전구와 문이 각자 작동하게 사다리 모양을 만드세요!",
+                gridSize: { r: 3, c: 4 },
+                explanation: "<strong>[병렬연결 원리]</strong> T자 분기점으로 전류가 <strong>여러 갈래로 나뉘었다가 다시 모이는 사다리 모양</strong>이 병렬연결입니다. 한 갈래의 전구가 끊어져도 다른 갈래의 탈출문은 계속 작동합니다!",
+                tiles: [
+                    { type: 'B_PLUS',   rot: 0,   fixed: true },
+                    { type: 'SWITCH',   rot: 90,  fixed: false, state: false },
+                    { type: 'TEE',      rot: 0,   fixed: false },
+                    { type: 'CORNER',   rot: 0,   fixed: false },
+                    
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'DOOR',     rot: 0,   fixed: true },
+                    { type: 'BULB',     rot: 90,  fixed: false },
+                    
+                    { type: 'B_MINUS',  rot: 0,   fixed: true },
+                    { type: 'LINE',     rot: 90,  fixed: false },
+                    { type: 'TEE',      rot: 180, fixed: false },
+                    { type: 'CORNER',   rot: 180, fixed: false }
+                ]
+            },
+            {
+                id: 4,
+                name: "STAGE 4: 병렬연결 응용 (3중 갈림길)",
+                hint: "💡 [병렬연결] 두 개의 전구와 탈출문이 각각 독립된 3개의 세로 갈림길에 연결되도록 맞추세요!",
+                easyHint: "위쪽과 아래쪽의 T자 전선들이 모두 안쪽(세로)을 향해 뻗어나가도록 회전시켜 보세요.",
+                gridSize: { r: 3, c: 4 },
+                explanation: "<strong>[병렬연결 원리]</strong> 우리 집의 조명과 가전제품은 모두 병렬연결입니다. 거실 불을 꺼도 방 안의 불이나 냉장고가 계속 켜질 수 있는 이유는 각자의 길(병렬)로 전기가 흐르기 때문입니다!",
+                tiles: [
+                    { type: 'B_PLUS',   rot: 0,   fixed: true },
+                    { type: 'TEE',      rot: 180, fixed: false },
+                    { type: 'TEE',      rot: 270, fixed: false },
+                    { type: 'CORNER',   rot: 90,  fixed: false },
+                    
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'BULB',     rot: 90,  fixed: false },
+                    { type: 'BULB',     rot: 90,  fixed: false },
+                    { type: 'DOOR',     rot: 0,   fixed: true },
+                    
+                    { type: 'B_MINUS',  rot: 0,   fixed: true },
+                    { type: 'TEE',      rot: 90,  fixed: false },
+                    { type: 'TEE',      rot: 0,   fixed: false },
+                    { type: 'CORNER',   rot: 0,   fixed: false }
+                ]
+            },
+            {
+                id: 5,
+                name: "STAGE 5: 최종 미션 - 거대한 혼합 회로",
+                hint: "💡 커다란 건전지에서 직렬 스위치를 통과한 뒤, 전구와 탈출문이 병렬로 나뉘는 회로를 완성하세요!",
+                easyHint: "건전지 높이가 무려 4칸입니다! 스위치를 켜고, 우측 병렬 가지(문, 전구) 2개가 합쳐져 (-)극으로 돌아오게 하세요.",
+                gridSize: { r: 4, c: 4 },
+                explanation: "<strong>[직렬+병렬 혼합 마스터!]</strong> 메인 스위치는 직렬로 두어 한 번에 전체 전기를 제어하고, 전구와 탈출문은 병렬로 연결해 독립적으로 작동하는 완벽한 실생활 회로입니다!",
+                tiles: [
+                    { type: 'B_PLUS',   rot: 0,   fixed: true },
+                    { type: 'SWITCH',   rot: 90,  fixed: false, state: false },
+                    { type: 'TEE',      rot: 270, fixed: false },
+                    { type: 'CORNER',   rot: 0,   fixed: false },
+
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'BULB',     rot: 0,   fixed: false },
+                    { type: 'DOOR',     rot: 0,   fixed: true },
+
+                    { type: 'B_BODY',   rot: 0,   fixed: true },
+                    { type: 'NONE',     rot: 0,   fixed: true },
+                    { type: 'LINE',     rot: 90,  fixed: false },
+                    { type: 'LINE',     rot: 90,  fixed: false },
+
+                    { type: 'B_MINUS',  rot: 0,   fixed: true },
+                    { type: 'LINE',     rot: 0,   fixed: false },
+                    { type: 'TEE',      rot: 90,  fixed: false },
+                    { type: 'CORNER',   rot: 90,  fixed: false }
+                ]
+            }
+        ];
+
+        // State Variables
+        let currentLevelIdx = 0;
+        let clearedLevels = new Set();
+        let gridState = [];
+        let hintActive = false;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const btnStart = document.getElementById('btn-start');
+        const btnCheck = document.getElementById('btn-check');
+        const btnHint = document.getElementById('btn-hint');
+        const btnReset = document.getElementById('btn-reset');
+        const gridContainer = document.getElementById('circuit-grid');
+        const statusBadge = document.getElementById('status-badge');
+        const levelTitle = document.getElementById('level-title');
+        const levelHint = document.getElementById('level-hint');
+        const headerStage = document.getElementById('header-stage');
+        const stageTabs = document.getElementById('stage-tabs');
+
+        const modal = document.getElementById('result-modal');
+        const modalIcon = document.getElementById('modal-icon');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalNextBtn = document.getElementById('modal-next-btn');
+
+        // Event Listeners
+        btnStart.addEventListener('click', () => {
+            playSound('rotate');
+            startScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            loadLevel(0);
+        });
+
+        btnReset.addEventListener('click', () => {
+            playSound('rotate');
+            loadLevel(currentLevelIdx);
+        });
+
+        btnHint.addEventListener('click', () => {
+            playSound('switchOn');
+            hintActive = !hintActive;
+            const level = LEVELS[currentLevelIdx];
+            levelHint.textContent = hintActive ? "✨ 쉬운 해결법: " + level.easyHint : level.hint;
+            renderGrid();
+        });
+
+        btnCheck.addEventListener('click', () => {
+            evaluateCircuit(true);
+        });
+
+        modalNextBtn.addEventListener('click', () => {
+            playSound('rotate');
+            modal.classList.remove('show');
+            if (modalNextBtn.dataset.action === 'next') {
+                if (currentLevelIdx + 1 < LEVELS.length) {
+                    loadLevel(currentLevelIdx + 1);
+                } else {
+                    // 모든 스테이지 완료 시 처음으로
+                    gameScreen.classList.remove('active');
+                    startScreen.classList.add('active');
+                }
+            }
+        });
+
+        function renderStageTabs() {
+            stageTabs.innerHTML = '';
+            LEVELS.forEach((lvl, idx) => {
+                const tab = document.createElement('button');
+                tab.className = 'stage-tab';
+                if (idx === currentLevelIdx) tab.classList.add('current');
+                else if (clearedLevels.has(idx)) tab.classList.add('cleared');
+                tab.textContent = (clearedLevels.has(idx) ? '✅ ' : '') + `${lvl.id}단계`;
+                tab.addEventListener('click', () => {
+                    playSound('rotate');
+                    loadLevel(idx);
+                });
+                stageTabs.appendChild(tab);
+            });
+        }
+
+        function loadLevel(levelIdx) {
+            currentLevelIdx = levelIdx;
+            hintActive = false;
+            const level = LEVELS[levelIdx];
+
+            headerStage.textContent = `STAGE ${level.id} / ${LEVELS.length}`;
+            levelTitle.textContent = level.name;
+            levelHint.textContent = level.hint;
+            statusBadge.className = 'status-badge locked';
+            statusBadge.textContent = '🔒 문 잠김';
+
+            gridState = JSON.parse(JSON.stringify(level.tiles));
+            gridContainer.style.gridTemplateColumns = `repeat(${level.gridSize.c}, 1fr)`;
+
+            renderStageTabs();
+            renderGrid();
+        }
+
+        // Get rotated connections [Top, Right, Bottom, Left]
+        function getConnections(tile) {
+            const base = getBaseConnections(tile.type, tile.state);
+            const normalizedRot = ((tile.rot % 360) + 360) % 360;
+            const shift = normalizedRot / 90;
+            const conn = [0, 0, 0, 0];
+            for (let i = 0; i < 4; i++) {
+                conn[(i + shift) % 4] = base[i];
+            }
+            return conn;
+        }
+
+        function renderGrid() {
+            gridContainer.innerHTML = '';
+            const evalResult = evaluateCircuit(false);
+            const poweredTiles = evalResult.poweredTiles;
+            const isComplete = evalResult.isSuccess;
+
+            gridState.forEach((tile, idx) => {
+                const tileDiv = document.createElement('div');
+                if (tile.type === 'NONE') {
+                    tileDiv.className = 'tile empty-tile';
+                    gridContainer.appendChild(tileDiv);
+                    return;
+                }
+
+                tileDiv.className = `tile ${tile.fixed ? 'fixed' : ''}`;
+                
+                // 건전지 몸체를 이어주기 위한 클래스 추가
+                if (tile.type === 'B_PLUS' || tile.type === 'B_BODY' || tile.type === 'B_MINUS') {
+                    tileDiv.classList.add('battery-part');
+                }
+
+                if (hintActive && !tile.fixed && (tile.type === 'SWITCH' && !tile.state)) {
+                    tileDiv.classList.add('hint-glow');
+                }
+
+                if (!tile.fixed) {
+                    tileDiv.addEventListener('click', () => onTileClick(idx));
+                }
+
+                const isPowered = poweredTiles.has(idx);
+                tileDiv.innerHTML = createTileSVG(tile, isPowered, isComplete);
+
+                // 조작 뱃지 표시: 스위치는 회전과 ON/OFF를 별도로 조작
+                if (tile.type === 'SWITCH') {
+                    const badge = document.createElement('button');
+                    badge.type = 'button';
+                    badge.className = 'tile-badge';
+                    badge.style.color = tile.state ? '#4ade80' : '#f87171';
+                    badge.style.pointerEvents = 'auto';
+                    badge.style.cursor = 'pointer';
+                    badge.style.border = '1px solid currentColor';
+                    badge.style.background = 'rgba(0,0,0,0.82)';
+                    badge.textContent = tile.state ? 'ON' : 'OFF';
+                    badge.title = '스위치 켜기/끄기';
+                    badge.addEventListener('click', (event) => {
+                        event.stopPropagation();
+                        toggleSwitch(idx);
+                    });
+                    tileDiv.appendChild(badge);
+                } else if (!tile.fixed && (tile.type === 'LINE' || tile.type === 'CORNER' || tile.type === 'TEE' || tile.type === 'BULB')) {
+                    const badge = document.createElement('div');
+                    badge.className = 'tile-badge';
+                    badge.textContent = tile.type === 'BULB' ? '🔄 전구' : '🔄 회전';
+                    tileDiv.appendChild(badge);
+                }
+
+                gridContainer.appendChild(tileDiv);
+            });
+        }
+
+        // 모든 회전 가능한 타일(스위치 포함)은 타일을 눌러 90도 회전
+        // 스위치 ON/OFF는 타일 아래의 별도 버튼으로 조작
+        function onTileClick(idx) {
+            const tile = gridState[idx];
+            if (tile.fixed || tile.type === 'NONE') return;
+            tile.rot = (tile.rot + 90) % 360;
+            playSound('rotate');
+            renderGrid();
+        }
+
+        function toggleSwitch(idx) {
+            const tile = gridState[idx];
+            if (tile.fixed || tile.type !== 'SWITCH') return;
+            tile.state = !tile.state;
+            playSound(tile.state ? 'switchOn' : 'switchOff');
+            renderGrid();
+        }
+
+        function createTileSVG(tile, isPowered, isComplete) {
+            const pClass = isComplete && isPowered ? 'complete' : (isPowered ? 'powered' : '');
+            const rotStyle = `style="transform: rotate(${tile.rot}deg);"`;
+
+            switch (tile.type) {
+                case 'LINE':
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="0" x2="50" y2="100" class="wire-path ${pClass}" />
+                            </g>
+                        </svg>`;
+                case 'CORNER':
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <path d="M 50 0 L 50 50 L 100 50" class="wire-path ${pClass}" />
+                            </g>
+                        </svg>`;
+                case 'TEE':
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <path d="M 50 0 L 50 100 M 50 50 L 100 50" class="wire-path ${pClass}" />
+                            </g>
+                        </svg>`;
+                case 'BULB':
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="0" x2="50" y2="25" class="wire-path ${pClass}" />
+                                <line x1="50" y1="75" x2="50" y2="100" class="wire-path ${pClass}" />
+                                <circle cx="50" cy="50" r="24" class="bulb-glass ${pClass}" />
+                                <path d="M 40 65 L 40 55 L 47 42 L 53 42 L 60 55 L 60 65" class="bulb-filament ${pClass}" />
+                            </g>
+                        </svg>`;
+                case 'SWITCH':
+                    const closed = tile.state;
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="0" x2="50" y2="28" class="wire-path ${pClass}" />
+                                <line x1="50" y1="72" x2="50" y2="100" class="wire-path ${pClass}" />
+                                <circle cx="50" cy="28" r="8" class="switch-node ${closed ? 'closed' : ''}" />
+                                <circle cx="50" cy="72" r="8" class="switch-node ${closed ? 'closed' : ''}" />
+                                <line x1="50" y1="72" x2="${closed ? 50 : 20}" y2="${closed ? 28 : 34}"
+                                      stroke="${closed ? '#22c55e' : '#ef4444'}" stroke-width="9" stroke-linecap="round" />
+                            </g>
+                        </svg>`;
+                case 'B_PLUS':
+                    return `
+                        <svg viewBox="0 0 100 100" style="overflow: visible;">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="50" x2="100" y2="50" class="wire-path ${pClass}" />
+                            </g>
+                            <!-- 건전지 윗부분 디자인 (아래로 확장되어 B_BODY와 연결) -->
+                            <path d="M 31 20 Q 25 20 25 26 L 25 100 L 75 100 L 75 26 Q 75 20 69 20 Z" fill="#e11d48" />
+                            <rect x="40" y="10" width="20" height="10" rx="3" fill="#cbd5e1" />
+                            <text x="50" y="70" fill="white" font-weight="900" font-size="40" text-anchor="middle">+</text>
+                        </svg>`;
+                case 'B_BODY':
+                    return `
+                        <svg viewBox="0 0 100 100" style="overflow: visible;">
+                            <!-- 위 타일의 틈새를 덮는 빨간색 몸통 -->
+                            <rect x="25" y="-35" width="50" height="85" fill="#e11d48" />
+                            <!-- 파란색 몸통 -->
+                            <rect x="25" y="50" width="50" height="50" fill="#0284c7" />
+                            <text x="50" y="56" fill="white" font-weight="700" font-size="17" text-anchor="middle">건전지</text>
+                        </svg>`;
+                case 'B_MINUS':
+                    return `
+                        <svg viewBox="0 0 100 100" style="overflow: visible;">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="50" x2="100" y2="50" class="wire-path ${pClass}" />
+                            </g>
+                            <!-- 건전지 아랫부분 디자인 (위로 확장되어 B_BODY와 틈새 완벽 결합) -->
+                            <path d="M 25 -35 L 75 -35 L 75 74 Q 75 80 69 80 L 31 80 Q 25 80 25 74 Z" fill="#0284c7" />
+                            <text x="50" y="58" fill="white" font-weight="900" font-size="44" text-anchor="middle">-</text>
+                        </svg>`;
+                case 'DOOR':
+                    const glow = isComplete && isPowered ? 'stroke="#34d399" filter="drop-shadow(0 0 10px #34d399)"' : 'stroke="#64748b"';
+                    return `
+                        <svg viewBox="0 0 100 100">
+                            <g class="rot-group" ${rotStyle}>
+                                <line x1="50" y1="0" x2="50" y2="100" class="wire-path ${pClass}" />
+                            </g>
+                            <rect x="22" y="18" width="56" height="64" rx="10" fill="#0f172a" ${glow} stroke-width="4" />
+                            <text x="50" y="61" fill="${isComplete && isPowered ? '#34d399' : '#94a3b8'}" font-size="30" text-anchor="middle">${isComplete && isPowered ? '🔓' : '🚪'}</text>
+                        </svg>`;
+                default:
+                    return `<svg viewBox="0 0 100 100"></svg>`;
+            }
+        }
+
+        /**
+         * 완벽한 폐회로(닫힌회로) 판정 알고리즘:
+         * 1. (+)극에서 BFS 탐색으로 실제 양방향 연결된 타일만 poweredTiles에 추가.
+         * 2. (-)극, 모든 스위치(ON), 탈출문(DOOR)이 모두 도달 가능해야 성공!
+         * 3. 연결되지 않고 겉도는 전선이나 열려있는 스위치가 있으면 실패!
+         */
+        function evaluateCircuit(showFeedback = false) {
+            const level = LEVELS[currentLevelIdx];
+            const rows = level.gridSize.r;
+            const cols = level.gridSize.c;
+
+            const startIdx = gridState.findIndex(t => t.type === 'B_PLUS');
+            const endIdx = gridState.findIndex(t => t.type === 'B_MINUS');
+            const doorIdx = gridState.findIndex(t => t.type === 'DOOR');
+            const bulbIndices = gridState
+                .map((t, i) => (t.type === 'BULB' ? i : -1))
+                .filter(i => i !== -1);
+            const switchIndices = gridState
+                .map((t, i) => (t.type === 'SWITCH' ? i : -1))
+                .filter(i => i !== -1);
+
+            const dr = [-1, 0, 1, 0];
+            const dc = [0, 1, 0, -1];
+            const oppositeDir = [2, 3, 0, 1];
+
+            let queue = startIdx >= 0 ? [startIdx] : [];
+            let visited = new Set(queue);
+            let poweredTiles = new Set(queue);
+            let connectionsMatched = true;
+
+            while (queue.length > 0) {
+                const curr = queue.shift();
+                const r = Math.floor(curr / cols);
+                const c = curr % cols;
+                const currConn = getConnections(gridState[curr]);
+
+                for (let dir = 0; dir < 4; dir++) {
+                    if (currConn[dir] === 1) {
+                        const nr = r + dr[dir];
+                        const nc = c + dc[dir];
+
+                        // 타일 바깥으로 향하는 선은 연결되지 않은 선
+                        if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                            connectionsMatched = false;
+                            continue;
+                        }
+
+                        const nextIdx = nr * cols + nc;
+                        const nextConn = getConnections(gridState[nextIdx]);
+
+                        // 선은 양쪽 타일의 연결 방향이 모두 맞아야 함
+                        if (nextConn[oppositeDir[dir]] !== 1) {
+                            connectionsMatched = false;
+                            continue;
+                        }
+
+                        poweredTiles.add(nextIdx);
+                        if (!visited.has(nextIdx)) {
+                            visited.add(nextIdx);
+                            queue.push(nextIdx);
+                        }
+                    }
+                }
+            }
+
+            // 건전지 몸통과 빈칸을 제외한 모든 회로 타일이 (+)극에서 연결되어야 함
+            const requiredTileIndices = gridState
+                .map((tile, idx) => (
+                    tile.type !== 'NONE' && tile.type !== 'B_BODY' ? idx : -1
+                ))
+                .filter(idx => idx !== -1);
+            const allTilesConnected = requiredTileIndices.every(idx => visited.has(idx));
+
+            const isDoorPowered = doorIdx >= 0 && visited.has(doorIdx);
+            const isMinusReached = endIdx >= 0 && visited.has(endIdx);
+            const allBulbsPowered = bulbIndices.every(idx => visited.has(idx));
+            const allSwitchesClosedAndPowered = switchIndices.every(
+                idx => gridState[idx].state === true && visited.has(idx)
+            );
+
+            const isSuccess =
+                connectionsMatched &&
+                allTilesConnected &&
+                isDoorPowered &&
+                isMinusReached &&
+                allBulbsPowered &&
+                allSwitchesClosedAndPowered;
+
+            if (showFeedback) {
+                if (isSuccess) {
+                    clearedLevels.add(currentLevelIdx);
+                    statusBadge.className = 'status-badge active';
+                    statusBadge.textContent = '🔓 문 열림! (모든 선 연결 완료)';
+                    renderStageTabs();
+                    renderGrid();
+                    playSound('success');
+                    setTimeout(() => {
+                        showModal(true, level.explanation);
+                    }, 280);
+                } else {
+                    statusBadge.className = 'status-badge locked';
+                    statusBadge.textContent = '🔒 문 잠김';
+                    playSound('fail');
+
+                    let reason = "아직 회로가 완성되지 않았어요!<br><br>";
+                    const openSwitch = switchIndices.find(idx => !gridState[idx].state);
+                    if (openSwitch !== undefined) {
+                        reason += "• <strong>스위치 확인:</strong> 스위치 타일 아래 ON 버튼을 눌러 초록색으로 켜세요!";
+                    } else if (!connectionsMatched) {
+                        reason += "• <strong>선 연결 확인:</strong> 타일끼리 맞닿지 않는 선이나 격자 바깥을 향하는 선이 있어요. 모든 선의 방향을 맞춰 주세요!";
+                    } else if (!allTilesConnected) {
+                        reason += "• <strong>빠진 타일 확인:</strong> 아직 회로에 연결되지 않은 전선 타일이 있어요. 모든 타일을 회로에 이어 주세요!";
+                    } else if (!allBulbsPowered) {
+                        reason += "• <strong>전구 미연결:</strong> 전구(💡)까지 전선이 끊기지 않게 모두 연결해 주세요!";
+                    } else if (!isDoorPowered) {
+                        reason += "• <strong>탈출문 미연결:</strong> 전선이 탈출문(🚪)을 지나가도록 회전시켜 연결해 주세요!";
+                    } else if (!isMinusReached) {
+                        reason += "• <strong>(-)극 미연결:</strong> 건전지의 (-)극까지 전선이 끊기지 않고 이어져야 합니다!";
+                    } else {
+                        reason += "• 모든 전선과 부품이 서로 맞닿아 하나의 회로가 되는지 확인해 주세요!";
+                    }
+                    showModal(false, reason);
+                }
+            }
+
+            return { poweredTiles, isSuccess };
+        }
+
+        function showModal(success, text) {
+            if (success) {
+                const isLast = currentLevelIdx + 1 === LEVELS.length;
+                modalIcon.textContent = isLast ? '🏆' : '🎉';
+                modalTitle.textContent = isLast ? '모든 스테이지 탈출 성공!' : `STAGE ${LEVELS[currentLevelIdx].id} 탈출 성공!`;
+                modalDesc.innerHTML = text;
+                modalNextBtn.textContent = isLast ? '🔄 처음부터 다시하기' : '다음 스테이지로 ➡️';
+                modalNextBtn.dataset.action = 'next';
+            } else {
+                modalIcon.textContent = '⚠️';
+                modalTitle.textContent = '문이 열리지 않아요!';
+                modalDesc.innerHTML = text;
+                modalNextBtn.textContent = '🔄 다시 연결해 보기';
+                modalNextBtn.dataset.action = 'retry';
+            }
+            modal.classList.add('show');
+        }
+    </script>
+</body>
+</html>
